@@ -31,7 +31,7 @@ export const messages = pgTable(
 
     type: messageType('type').default('TEXT').notNull(),
 
-    createdAt: timestamp('created_at', { withTimezone: true })
+    createdAt: timestamp('created_at', { withTimezone: true, precision: 3 })
       .defaultNow()
       .notNull(),
   },
@@ -39,6 +39,7 @@ export const messages = pgTable(
     index('messages_conversation_created_idx').on(
       table.conversationId,
       table.createdAt,
+      table.id,
     ),
   ],
 );

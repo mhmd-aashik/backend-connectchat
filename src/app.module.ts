@@ -6,6 +6,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
 import { ConversationsModule } from './conversations/conversations.module.js';
+import { MessagesModule } from './messages/messages.module.js';
 
 @Module({
   imports: [
@@ -20,6 +21,8 @@ import { ConversationsModule } from './conversations/conversations.module.js';
     UsersModule,
 
     ConversationsModule,
+
+    MessagesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

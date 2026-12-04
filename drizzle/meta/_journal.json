@@ -8,6 +8,13 @@
       "when": 1796369517370,
       "tag": "0000_nappy_golden_guardian",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796374322596,
+      "tag": "0001_sloppy_madame_masque",
+      "breakpoints": true
     }
   ]
 }

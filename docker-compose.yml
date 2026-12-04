@@ -1,0 +1,23 @@
+name: connectchat
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: connectchat-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: connectchat
+      POSTGRES_PASSWORD: connectchat123
+      POSTGRES_DB: connectchat
+    ports:
+      - '127.0.0.1:5438:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U connectchat -d connectchat']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:

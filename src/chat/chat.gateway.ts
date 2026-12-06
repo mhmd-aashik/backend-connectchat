@@ -13,6 +13,8 @@ import {
 
 import { Namespace, Socket } from 'socket.io';
 
+import { SocketAuthMiddleware } from './middleware/socket-auth.middleware.js';
+
 @WebSocketGateway({
   namespace: '/chat',
   cors: {
@@ -27,16 +29,45 @@ export class ChatGateway
   @WebSocketServer()
   server: Namespace;
 
-  afterInit() {
+  constructor(private readonly socketAuth: SocketAuthMiddleware) {}
+
+  afterInit(server: Namespace) {
+    server.use((socket, next) => {
+      void this.socketAuth.authenticate(socket, next);
+    });
+
     this.logger.log('Chat Gateway initialized');
   }
 
-  handleConnection(client: Socket) {
-    this.logger.log(`Client connected: ${client.id}`);
+  async handleConnection(client: Socket) {
+    const user = client.data.user;
+
+    // Disconnect when the access token expires
+    const remaining = client.data.expiresAt - Date.now();
+
+    if (remaining <= 0) {
+      client.disconnect(true);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      client.disconnect(true);
+    }, remaining);
+
+    client.once('disconnect', () => {
+      clearTimeout(timer);
+    });
+
+    // Join private user room
+    await client.join(`user:${user.id}`);
+
+    this.logger.log(`Authenticated: ${user.username} | ${client.id}`);
   }
 
   handleDisconnect(client: Socket) {
-    this.logger.log(`Client disconnected: ${client.id}`);
+    this.logger.log(
+      `Disconnected: ${client.data.user?.username} | ${client.id}`,
+    );
   }
 
   @SubscribeMessage('ping')
@@ -44,6 +75,7 @@ export class ChatGateway
     return {
       event: 'pong',
       data: {
+        user: client.data.user,
         socketId: client.id,
         message: data,
         timestamp: new Date().toISOString(),
